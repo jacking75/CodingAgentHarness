@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI 게임 개발 용어집 — 6대 핵심 손맛·설계 노하우</title>
+<style>
+:root{
+  --bg:#f4f2eb; --card:#ffffff; --ink:#1c1c1a; --muted:#6b6a64; --line:#e3e0d6;
+  --blue:#1d4fd8; --blue-soft:#e8efff; --orange:#d9531e; --orange-soft:#fff0e8;
+  --green:#0f8a6a; --green-soft:#e4f5ef; --red:#c63a2e; --red-soft:#fdeceb;
+  --mono:ui-monospace,"SF Mono","Cascadia Mono",Consolas,monospace;
+  --sans:"Pretendard","Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:84px}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);line-height:1.65;font-size:15px;word-break:keep-all}
+.wrap{max-width:1040px;margin:0 auto;padding:0 20px}
+header.hero{padding:44px 0 20px}
+.kicker{font-family:var(--mono);font-size:12px;letter-spacing:.14em;color:var(--blue);font-weight:700}
+h1{font-size:clamp(26px,4.4vw,40px);line-height:1.25;margin:10px 0 14px;letter-spacing:-.02em}
+.sub{color:var(--muted);max-width:820px;margin:0}
+.intro{margin-top:22px;background:var(--card);border:1px solid var(--line);border-left:4px solid var(--orange);border-radius:12px;padding:18px 22px}
+.intro p{margin:0 0 8px}.intro p:last-child{margin:0}
+.intro b{color:var(--orange)}
+
+nav.toc{position:sticky;top:0;z-index:50;background:rgba(244,242,235,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+nav.toc .wrap{display:flex;gap:6px;overflow-x:auto;padding:10px 20px;scrollbar-width:none}
+nav.toc a{flex:0 0 auto;text-decoration:none;color:var(--muted);font-size:13px;padding:7px 12px;border-radius:999px;border:1px solid transparent;white-space:nowrap}
+nav.toc a span{font-family:var(--mono);font-size:11px;margin-right:6px;opacity:.7}
+nav.toc a:hover{background:#fff}
+nav.toc a.on{background:var(--blue-soft);color:var(--blue);border-color:#c9d8ff;font-weight:700}
+
+section.chap{margin:28px 0;background:#efede4;border:1px solid var(--line);border-radius:18px;padding:26px}
+.chap-head{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;justify-content:space-between;margin-bottom:16px}
+.chap-title{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 14px}
+.num{font-family:var(--mono);font-size:12px;letter-spacing:.1em;color:var(--muted)}
+.chap-title h2{margin:0;font-size:22px;letter-spacing:-.01em}
+.refs{display:flex;flex-wrap:wrap;gap:6px}
+.ref{font-size:12px;padding:4px 12px;border-radius:999px;border:1px solid}
+.ref.o{color:var(--orange);background:var(--orange-soft);border-color:#f6c9b3}
+.ref.b{color:var(--blue);background:var(--blue-soft);border-color:#c9d8ff}
+.ref.g{color:var(--green);background:var(--green-soft);border-color:#b5e3d2}
+
+.lead{background:#fff;border:1px dashed #cfcabb;border-radius:12px;padding:14px 18px;margin:0 0 16px;font-size:14.5px}
+.lead .lb{font-family:var(--mono);font-size:11px;letter-spacing:.1em;color:var(--muted);display:block;margin-bottom:4px}
+.lead p{margin:0 0 6px}.lead p:last-child{margin:0}
+.lead ul{margin:6px 0 0;padding-left:20px}
+
+.sub-title{font-size:15px;font-weight:700;margin:22px 0 10px;display:flex;gap:10px;align-items:center}
+.sub-title::before{content:"";width:4px;height:16px;background:var(--blue);border-radius:2px}
+.sub-title .num{font-weight:400}
+
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px}
+.card-head{display:flex;justify-content:space-between;gap:10px;align-items:baseline;margin-bottom:6px}
+.card h4{margin:0;font-size:16px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.card .en{font-family:var(--mono);font-size:11.5px;color:var(--muted);text-align:right}
+.card p{margin:0;color:#34332f;font-size:14px}
+.card b{color:var(--ink);background:linear-gradient(transparent 62%,#ffe9a8 62%)}
+.tag{font-size:11px;font-weight:700;padding:1px 8px;border-radius:5px;border:1px solid;font-family:var(--sans)}
+.tag.o{color:var(--orange);background:var(--orange-soft);border-color:#f6c9b3}
+.tag.b{color:var(--blue);background:var(--blue-soft);border-color:#c9d8ff}
+.tag.g{color:var(--green);background:var(--green-soft);border-color:#b5e3d2}
+
+.fig{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin-top:16px}
+.fig-head{display:flex;justify-content:space-between;gap:10px;margin-bottom:12px;font-size:13.5px;font-weight:700}
+.fig-head i{font-style:normal;font-family:var(--mono);font-size:11px;color:var(--muted);font-weight:400;text-align:right}
+.fig svg{width:100%;height:auto;display:block}
+
+.tl{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;align-items:stretch}
+.tl .st{border-radius:10px;padding:10px 12px;border:1px solid;font-size:12.5px}
+.tl .st b{display:block;font-size:13px;margin-bottom:6px;background:none}
+.tl .st small{display:block;color:var(--muted);margin-top:6px}
+.bar{height:12px;border-radius:3px;display:inline-block;vertical-align:middle}
+.st.s1{background:#f9f8f3;border-color:var(--line)}
+.st.s2{background:var(--blue-soft);border-color:#c9d8ff}
+.st.s3{background:var(--orange-soft);border-color:#f6c9b3}
+.st.s4{background:var(--green-soft);border-color:#b5e3d2}
+
+.vs{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.vs>div{border-radius:10px;padding:12px 14px;font-size:13.5px;border:1px solid}
+.vs .bad{background:var(--red-soft);border-color:#f3c3bf;color:#7d231b}
+.vs .good{background:var(--green-soft);border-color:#b5e3d2;color:#0b5c46}
+.vs b{display:block;margin-bottom:4px;background:none;color:inherit}
+.vs p{margin:0;font-size:13px}
+
+.ladder{display:flex;align-items:flex-end;gap:8px;height:100px;justify-content:center}
+.ladder div{width:38px;border-radius:5px 5px 0 0;position:relative}
+.ladder div span{position:absolute;bottom:-20px;left:0;right:0;text-align:center;font-size:12px;color:var(--muted)}
+.reset{align-self:center;font-size:11.5px;color:var(--muted);background:#f1efe8;border:1px solid var(--line);padding:3px 8px;border-radius:6px;margin-left:8px}
+.two{display:grid;grid-template-columns:1.2fr 1fr;gap:18px;align-items:center}
+.two .div{border-left:1px solid var(--line);padding-left:18px}
+
+.hb{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:center}
+.box{border-radius:10px;padding:14px 16px;text-align:center;font-size:13px}
+.box.real{border:2px solid var(--blue);background:#eef3ff;color:var(--blue);font-weight:700}
+.box.atk{border:2px dashed var(--orange);background:var(--orange-soft);color:var(--orange);font-weight:700}
+.hpbar{display:flex;height:26px;border-radius:6px;overflow:hidden;border:1px solid var(--line);background:#f1efe8;font-size:12px;margin-top:6px}
+.hpbar .l{background:var(--orange);color:#fff;width:10%;min-width:84px;white-space:nowrap;padding:0 6px;display:flex;align-items:center;justify-content:center;font-weight:700}
+.hpbar .r{flex:1;display:flex;align-items:center;justify-content:center;color:var(--muted)}
+
+.budget{font-size:12.5px}
+.budget .row{margin:10px 0}
+.budget .lab{margin-bottom:4px;font-weight:700}
+.stack{display:flex;height:22px;border-radius:4px;overflow:hidden}
+.stack i{display:block}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:6px;color:var(--muted);font-size:12px}
+.legend span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;background:var(--c);vertical-align:-1px}
+
+.moral{margin-top:16px;background:#e9e6db;border-radius:10px;padding:12px 18px;text-align:center;font-weight:700;font-size:14.5px}
+.moral em{font-style:normal;color:var(--blue)}.moral u{text-decoration:none;color:var(--orange)}
+
+.cheat{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+.ch{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px 18px;display:flex;flex-direction:column;gap:8px}
+.ch .no{color:var(--red);font-weight:700;font-size:14px}
+.ch .no::before{content:"✕ "}
+.ch .yes{font-size:14px;color:#34332f}
+.ch .yes::before{content:"→ ";color:var(--blue);font-weight:700}
+.ch .yes b{color:var(--blue);background:none}
+.copy{align-self:flex-start;margin-top:auto;font:inherit;font-size:12px;border:1px solid #c9d8ff;background:var(--blue-soft);color:var(--blue);padding:4px 12px;border-radius:999px;cursor:pointer}
+.copy:hover{background:#d9e5ff}
+.copyall{font:inherit;font-size:13px;font-weight:700;border:0;background:var(--blue);color:#fff;padding:8px 16px;border-radius:999px;cursor:pointer}
+.copyall:hover{background:#1640b3}
+
+footer{padding:10px 0 60px;color:var(--muted);font-size:12.5px}
+footer p{margin:4px 0}
+.note{font-size:12.5px;color:var(--muted);margin-top:10px}
+
+@media(max-width:760px){
+  .grid,.cheat,.vs,.hb,.two{grid-template-columns:1fr}
+  .tl{grid-template-columns:1fr 1fr}
+  .two .div{border-left:0;padding-left:0;border-top:1px solid var(--line);padding-top:14px}
+  section.chap{padding:18px 14px}
+  .card .en{display:none}
+}
+@media print{nav.toc,.copy,.copyall{display:none}body{background:#fff}section.chap{break-inside:avoid-page}}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="kicker">AI GAME DEV LEXICON · 6대 노하우 + 프롬프트 치트시트</div>
+    <h1>AI로 게임을 만들 때 쓰는<br>6대 핵심 손맛·설계 용어</h1>
+    <p class="sub">세키로, 셀레스테, 뱀파이어 서바이버, 둠 등 인기 대작의 밑바닥 처리 방식을 분해했다. 액션, 로그라이크, 플랫포머, 캐주얼 소게임 어디에나 바로 쓸 수 있는 실전 용어와 설계 노하우를 한곳에 모았다.</p>
+    <div class="intro">
+      <p><b>AI에게 "타격감을 더 시원하게, 조작감을 더 매끄럽게, 더 재미있게" 해 달라고 하지 마라.</b> AI는 그 말을 전혀 이해하지 못한다.</p>
+      <p>인기 대작에서 검증된 용어를 바로 던져라. 그러면 AI가 곧바로 이해하고, 웹게임의 싸구려 플라스틱 같은 느낌을 대작 수준의 조작감으로 끌어올린다. 저장해 두고 필요한 항목을 골라 쓰면 된다.</p>
+    </div>
+  </div>
+</header>
+
+<nav class="toc" id="toc">
+  <div class="wrap">
+    <a href="#c1"><span>01</span>타격감</a>
+    <a href="#c2"><span>02</span>조작감</a>
+    <a href="#c3"><span>03</span>중독 루프</a>
+    <a href="#c4"><span>04</span>편파 시스템</a>
+    <a href="#c5"><span>05</span>긴장감·리듬</a>
+    <a href="#c6"><span>06</span>프레임 안정</a>
+    <a href="#c7"><span>+</span>프롬프트 치트시트</a>
+  </div>
+</nav>
+
+<main class="wrap">
+
+<!-- 1 -->
+<section class="chap" id="c1">
+  <div class="chap-head">
+    <div class="chap-title"><span class="num">01 / HIT FEEL</span><h2>타격감을 최대로 끌어올리는 법</h2></div>
+    <div class="refs"><span class="ref o">참고 세키로 · 몬스터 헌터 · 묵염무쌍 실측</span></div>
+  </div>
+  <div class="lead">
+    <span class="lb">핵심 요약</span>
+    <p>때리는 힘을 더 세게 해 달라고 하지 말고, <b>단계별 히트스톱</b>을 넣으라고 지시한다. 묵염무쌍에서는 약타 2프레임, 강타 6프레임, 필살기에는 카메라를 살짝 밀어 넣었다. 여기에 피격 시 화면 깜빡임과 방향성 넉백, 카메라 미세 흔들림, 파티클 파편을 더한다.</p>
+    <p>효과음은 타격음을 저주파의 묵직한 소리와 고주파의 날카로운 소리로 나눠 겹친다. 강타 직전 반박자 동안 배경음악을 낮춰 여백을 주면 한 방 한 방이 제대로 꽂히는 무게감이 바로 살아난다.</p>
+  </div>
+  <div class="grid">
+    <article class="card"><div class="card-head"><h4>단계별 히트스톱 <span class="tag o">핵심</span></h4><span class="en">Tiered Hitstop</span></div>
+      <p>명중 순간 극히 짧게 프레임을 멈춰 묵직함을 만든다. <b>약타 2프레임, 강타 6프레임, 피니셔 8~10프레임에 카메라 살짝 밀기</b>를 쓰며, 묵염무쌍처럼 기술의 힘 정도에 따라 단계를 확실히 벌린다.</p></article>
+    <article class="card"><div class="card-head"><h4>이중 레이어 명중음과 직전 여백</h4><span class="en">Layered Audio + Pre-Duck</span></div>
+      <p>명중음을 <b>저주파의 묵직한 소리와 고주파의 칼날 소리</b>로 분리해 겹친다. 강타 휘두르기 직전 반박자 동안 BGM을 짧게 눌러 여백을 주고, 폭발 순간 다시 튀어 오르게 한다.</p></article>
+    <article class="card"><div class="card-head"><h4>피격 점멸과 방향 넉백</h4><span class="en">Hit Flash &amp; Knockback</span></div>
+      <p>적이 맞는 순간 <b>고휘도 점멸 1~2프레임</b>을 넣고 베는 방향으로 넉백시킨다. 액션 게임에서는 날려 보내기와 연쇄 충돌까지 더해 한 칼에 쓸어버리는 쾌감을 만든다.</p></article>
+    <article class="card"><div class="card-head"><h4>카메라 미세 흔들림과 파티클 파편</h4><span class="en">Impact Shake &amp; Debris</span></div>
+      <p>강타 순간 짧고 고주파인 <b>카메라 흔들림</b>(방향은 칼의 궤적을 따른다)과 불꽃·파편·복셀 조각을 터뜨려 타격을 눈에 보이게 구체화한다.</p></article>
+  </div>
+  <div class="fig">
+    <div class="fig-head"><span>단계별 히트스톱과 강타 여백 타임라인</span><i>FIG 1A · HITSTOP TIMELINE</i></div>
+    <div class="tl">
+      <div class="st s1"><b>약타 명중</b><span class="bar" style="width:22px;background:var(--blue)"></span> 히트스톱 2프레임</div>
+      <div class="st s2"><b>강타 차징 + 명중</b><span class="bar" style="width:30px;background:#9db8ff"></span><span class="bar" style="width:46px;background:var(--blue)"></span><small>음향 여백 + 6프레임</small></div>
+      <div class="st s3"><b>피니셔 / 처형 일격</b><span class="bar" style="width:90px;background:var(--orange)"></span><small>8~10프레임 + 카메라 미세 밀기</small></div>
+      <div class="st s4"><b>동시 중첩 피드백</b>점멸 · 파편 · 저주파+칼날음</div>
+    </div>
+  </div>
+  <div class="moral">먼저 <em>단계별 히트스톱, 입력 예약, 코요테 타임</em>을 정해라. 그래야 AI가 만든 게임이 플라스틱처럼 떠다니는 이동과 작별한다.</div>
+</section>
+
+<!-- 2 -->
+<section class="chap" id="c2">
+  <div class="chap-head">
+    <div class="chap-title"><span class="num">02 / RESPONSIVE CONTROL</span><h2>조작을 매끄럽게 만드는 법</h2></div>
+    <div class="refs"><span class="ref b">참고 셀레스테 · 할로우 나이트 · 플랫폼/액션 공통</span></div>
+  </div>
+  <div class="lead">
+    <span class="lb">핵심 요약</span>
+    <p>플랫포머와 액션 게임에서 가장 피해야 할 것은 조작감이 붕 뜨는 것이다. AI에게 다음 세 가지를 추가하라고 지시한다.</p>
+    <ul>
+      <li><b>코요테 타임</b>: 플랫폼 가장자리에서 몇 프레임 안에 벗어나도 점프가 가능하다.</li>
+      <li><b>입력 버퍼링</b>: 착지나 공격 후딜 몇 프레임 전에 미리 누른 키를 자동으로 이어서 실행하고, 입력을 절대 씹지 않는다.</li>
+      <li><b>가변 점프 높이</b>: 짧게 누르면 낮은 점프, 길게 누르면 높은 점프가 된다.</li>
+    </ul>
+    <p style="margin-top:6px">여기에 이동 시작 시 가속과 방향 전환 관성까지 더하면 조작이 서툰 사람도 매끄러운 조작감을 느낀다.</p>
+  </div>
+  <div class="grid">
+    <article class="card"><div class="card-head"><h4>코요테 타임 <span class="tag b">필수</span></h4><span class="en">Coyote Time</span></div>
+      <p>캐릭터가 플랫폼 가장자리를 벗어난 뒤 <b>80~120ms(약 5~7프레임)</b> 안에도 여전히 점프를 허용한다. 좌절감이 크게 줄어든다.</p></article>
+    <article class="card"><div class="card-head"><h4>입력 예약 <span class="tag b">필수</span></h4><span class="en">Input Buffering</span></div>
+      <p>착지나 기술 후딜이 끝나기 몇 프레임 전에 미리 누른 명령을 시스템이 기억해 두었다가 <b>조작 가능한 첫 프레임에 즉시 실행</b>한다. 입력을 절대 씹지 않는다.</p></article>
+    <article class="card"><div class="card-head"><h4>키 떼기 가변 점프</h4><span class="en">Variable Jump Height</span></div>
+      <p>짧게 누르면 상승 속도를 깎아 낮은 점프가 되고, 길게 누르면 높은 점프가 된다. <b>하강 중력은 상승 중력보다 약간 크게</b> 잡아 점프가 깔끔하고 붕 뜨지 않게 한다.</p></article>
+    <article class="card"><div class="card-head"><h4>예비 동작과 방향 전환 관성</h4><span class="en">Anticipation &amp; Inertia</span></div>
+      <p>공격 전 예비 동작과 후딜 완충, 이동 시작 시 가속, 달릴 때의 앞쏠림과 방향 전환 관성을 넣어 <b>뻣뻣한 평행 이동에서 완전히 벗어난다</b>.</p></article>
+  </div>
+  <div class="fig">
+    <div class="fig-head"><span>셀레스테식 이중 관용 메커니즘: 이탈 코요테 타임 + 착지 입력 예약</span><i>FIG 1B · PLATFORM FORGIVENESS</i></div>
+    <svg viewBox="0 0 780 170" role="img" aria-label="코요테 타임과 입력 예약 도식" font-family="inherit">
+      <rect x="20" y="118" width="250" height="26" rx="4" fill="#d9d6c9"/>
+      <text x="145" y="136" text-anchor="middle" font-size="12" fill="#6b6a64">플랫폼 가장자리</text>
+      <rect x="170" y="82" width="100" height="32" rx="6" fill="#fdeceb" stroke="#c63a2e" stroke-dasharray="4 3"/>
+      <text x="220" y="103" text-anchor="middle" font-size="12" fill="#c63a2e">코요테 허용 구간</text>
+      <circle cx="262" cy="62" r="7" fill="#1d4fd8"/>
+      <path d="M268 60 C 310 30, 350 36, 388 56" fill="none" stroke="#1d4fd8" stroke-width="2" stroke-dasharray="5 4"/>
+      <text x="300" y="100" font-size="12" fill="#1d4fd8">이탈 후에도 점프 성공 ✓</text>
+      <line x1="410" y1="20" x2="410" y2="150" stroke="#e3e0d6"/>
+      <rect x="440" y="130" width="320" height="22" rx="4" fill="#d9d6c9"/>
+      <text x="600" y="146" text-anchor="middle" font-size="12" fill="#6b6a64">지면 / 공격 후딜 종료선</text>
+      <rect x="440" y="82" width="140" height="30" rx="6" fill="#eef3ff" stroke="#1d4fd8" stroke-dasharray="4 3"/>
+      <text x="510" y="102" text-anchor="middle" font-size="12" fill="#1d4fd8">선입력 키 버퍼 저장</text>
+      <circle cx="610" cy="120" r="6" fill="#0f8a6a"/>
+      <path d="M614 116 C 650 70, 690 50, 730 52" fill="none" stroke="#0f8a6a" stroke-width="2.5"/>
+      <text x="645" y="38" font-size="12" fill="#0f8a6a">착지 1프레임째 즉시 출발 ✓</text>
+    </svg>
+  </div>
+</section>
+
+<!-- 3 -->
+<section class="chap" id="c3">
+  <div class="chap-head">
+    <div class="chap-title"><span class="num">03 / ADDICTIVE LOOP</span><h2>플레이할수록 빠져들게 만드는 법</h2></div>
+    <div class="refs"><span class="ref o">참고 뱀파이어 서바이버 · 하데스 · 마리오</span></div>
+  </div>
+  <div class="lead">
+    <span class="lb">핵심 요약</span>
+    <p>시원함은 감정 단계를 쌓아 올려서 만든다. 연속 획득이나 연속 타격에 맞춰 점점 높은 음계로 올라가는 획득음, 높은 콤보 시 배경 드럼 레이어 추가와 이펙트 강화를 지시한다. 몬스터 스폰은 긴장 고조, 레벨업 시 화면 정리, 잠깐의 숨 돌리기라는 파도 같은 리듬으로 진행한다. 여기에 판 내 3택1 빌드 방식을 더하면 매판 경험이 달라진다.</p>
+  </div>
+  <div class="grid">
+    <article class="card"><div class="card-head"><h4>획득음 음계 상승 <span class="tag o">극강 기술</span></h4><span class="en">Pitch Escalation</span></div>
+      <p>짧은 시간 안에 코인·경험치 구슬을 연속 획득하거나 연속 처치할 때 <b>효과음 음높이를 한 단계씩 올린다</b>. 끊긴 지 0.6초가 넘으면 처음으로 리셋하며, 뇌가 순간적으로 도파민에 반응한다.</p></article>
+    <article class="card"><div class="card-head"><h4>파도식 몹 스폰과 몰입 흐름</h4><span class="en">Wave Pacing</span></div>
+      <p>몬스터를 균일한 속도로 내보내지 않고 <b>압력 누적 → 레벨업 화면 정리 대폭발 → 3초 숨 돌리기 → 다음 파도</b>로 밀고 간다. 느슨함과 긴장이 교차할 때 가장 재미있다.</p></article>
+    <article class="card"><div class="card-head"><h4>판 내 3택1 빌드</h4><span class="en">Roguelike 3-Pick Build</span></div>
+      <p>업그레이드마다 <b>연계 메커니즘이 있는 강화</b>(단순 수치 증가가 아니다)를 무작위로 제시해, 플레이어가 "다음 판에는 세트를 맞추면 더 시원하겠다"고 느끼게 한다.</p></article>
+    <article class="card"><div class="card-head"><h4>콤보 단계 상승</h4><span class="en">Combo Tier Escalation</span></div>
+      <p>연타 50 / 100 / 200 단계로 올리며 <b>배경 드럼 레이어 추가, 화면 색조 진해짐, 연타 숫자 도약</b>을 적용해 클라이맥스를 끌어올린다.</p></article>
+  </div>
+  <div class="fig">
+    <div class="fig-head"><span>파도 몰입 곡선 + 연속 획득 음계 도식</span><i>FIG 2A · FLOW WAVE &amp; PITCH LADDER</i></div>
+    <div class="two">
+      <svg viewBox="0 0 520 170" role="img" aria-label="파도형 몰입 곡선" font-family="inherit">
+        <line x1="10" y1="150" x2="510" y2="150" stroke="#e3e0d6"/>
+        <path d="M10,100 C60,100 70,40 130,40 C190,40 190,130 250,130 C310,130 320,50 380,50 C440,50 450,105 505,105" fill="none" stroke="#1d4fd8" stroke-width="2.5"/>
+        <circle cx="130" cy="40" r="6" fill="#d9531e"/><circle cx="250" cy="130" r="6" fill="#0f8a6a"/><circle cx="380" cy="50" r="6" fill="#d9531e"/>
+        <text x="130" y="22" text-anchor="middle" font-size="12" fill="#d9531e">레벨업 화면 정리 폭발</text>
+        <text x="250" y="160" text-anchor="middle" font-size="12" fill="#0f8a6a">짧은 숨 돌리기 · 픽업</text>
+        <text x="380" y="32" text-anchor="middle" font-size="12" fill="#d9531e">더 높은 파도</text>
+        <text x="500" y="124" text-anchor="end" font-size="12" fill="#1d4fd8">파도처럼 오르며 밋밋하게 깔지 않는다</text>
+      </svg>
+      <div class="div">
+        <div style="text-align:center;font-size:12.5px;margin-bottom:10px">연속 획득 / 연속 타격 시 음높이 상승 (끊기면 리셋)</div>
+        <div class="ladder">
+          <div style="height:26px;background:#c9d8ff"><span>도</span></div>
+          <div style="height:40px;background:#9db8ff"><span>레</span></div>
+          <div style="height:58px;background:#5f88f0"><span>미</span></div>
+          <div style="height:78px;background:#1d4fd8"><span>파</span></div>
+          <div style="height:98px;background:var(--orange)"><span>솔!</span></div>
+          <div class="reset">0.6초 끊기면 리셋</div>
+        </div>
+        <div style="height:20px"></div>
+      </div>
+    </div>
+  </div>
+  <div class="moral">시원함은 <em>계단식 상승</em>으로 만들고, 위험은 <u>방향 힌트 + 저역 여백</u>으로 만들어라. 평범한 소게임도 중독적인 리듬이 된다.</div>
+</section>
+
+<!-- 4 -->
+<section class="chap" id="c4">
+  <div class="chap-head">
+    <div class="chap-title"><span class="num">04 / PLAYER FAVORITISM</span><h2>대기업이 가장 숨기고 싶어 하는 편파 시스템</h2></div>
+    <div class="refs"><span class="ref o">참고 둠 · 마리오 카트 · 바이오하자드 4</span></div>
+  </div>
+  <div class="lead">
+    <span class="lb">핵심 요약</span>
+    <p>일반 개발자가 가장 놓치기 쉬운 방법이지만 호감도를 크게 올려 준다. AI에게 세 가지 편파 처리를 지시한다.</p>
+    <ul>
+      <li><b>판정 범위를 플레이어 쪽으로 기울이기</b>: 주인공 피격 판정은 모델보다 한 단계 작게, 무기 공격 판정은 화면보다 한 단계 크게 잡는다.</li>
+      <li><b>체력이 얼마 남지 않았을 때의 숨은 보호막</b>: 마지막 체력 구간을 몰래 더 두껍게 만들어, 체력이 거의 없을 때 역전이 자주 일어나게 한다.</li>
+      <li><b>동적 난이도 조절</b>: 몇 번 연속으로 죽으면 몰래 적 강도를 미세 조정한다. 마리오 카트에서 뒤처졌을 때 좋은 아이템이 더 쉽게 나오는 방식과 같다.</li>
+    </ul>
+  </div>
+  <div class="grid">
+    <article class="card"><div class="card-head"><h4>플레이어 편향 판정 박스 <span class="tag o">필수</span></h4><span class="en">Forgiving Hitbox / Hurtbox</span></div>
+      <p>주인공의 피격 판정은 시각적 모델보다 <b>한 단계 작게</b>, 무기·탄환의 공격 판정은 화면보다 <b>한 단계 크게</b> 잡는다. 플레이어는 늘 아슬아슬하게 피했다고 느낀다.</p></article>
+    <article class="card"><div class="card-head"><h4>잔혈 락혈 보호 <span class="tag o">필수</span></h4><span class="en">Last Hit Protection</span></div>
+      <p>둠처럼 마지막 <b>10% 체력은 실제로는 피해를 덜 받게</b> 하거나, 치명타가 들어와도 강제로 체력 한 방울을 남긴다. 빈사 상태에서 뒤집는 쾌감이 크게 오른다.</p></article>
+    <article class="card"><div class="card-head"><h4>동적 난이도 조절 (고무줄 방식)</h4><span class="en">Dynamic Difficulty</span></div>
+      <p>마리오 카트는 뒤처진 플레이어가 좋은 아이템을 얻기 쉽고, 바이오하자드 4는 몇 번 연속 죽으면 적 수를 조정한다. 초보와 고수 모두 <b>몰입 구간에 머물게</b> 한다.</p></article>
+    <article class="card"><div class="card-head"><h4>명확한 예고와 허점 창</h4><span class="en">Telegraph &amp; Punish Window</span></div>
+      <p>강한 적의 기술은 반드시 <b>붉은 원이나 직선으로 예고</b>하고, 큰 기술 뒤에는 1.5초의 명확한 경직 또는 약점을 준다. 회피가 곧바로 반격으로 이어진다.</p></article>
+  </div>
+  <div class="fig">
+    <div class="fig-head"><span>대작의 심리 편향: 줄어든 피격 박스 + 보이지 않게 두꺼워진 마지막 10% 체력</span><i>FIG 3A · HITBOX BIAS &amp; LAST-HIT SHIELD</i></div>
+    <div class="hb">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+        <div><div class="box real">실제 피격 박스</div><div style="text-align:center;font-size:12px;color:var(--muted);margin-top:4px">외형보다 한 단계 작음 (스치기 쉬움)</div></div>
+        <div><div class="box atk">칼빛 외형</div><div style="text-align:center;font-size:12px;color:var(--orange);margin-top:4px">공격 판정은 화면보다 한 단계 큼 (베는 쾌감)</div></div>
+      </div>
+      <div>
+        <div style="font-size:12.5px;font-weight:700">시각상 체력바 vs 실제 피해 두께 (잔혈의 기적)</div>
+        <div class="hpbar"><div class="l">마지막 10%</div><div class="r">앞 90% 체력은 정상 차감</div></div>
+        <div style="font-size:12px;color:var(--orange);margin-top:6px">└ 몰래 피해 40% 감소, 또는 1회 락혈 발동으로 극한의 뒤집기를 유도한다</div>
+      </div>
+    </div>
+  </div>
+  <div class="moral">대작이 사람을 빠져들게 하는 비밀은 <u>몰래 플레이어 경험을 편들되</u>, 절대 쉽게 <em>조작권을 빼앗지 않는 것</em>이다.</div>
+</section>
+
+<!-- 5 -->
+<section class="chap" id="c5">
+  <div class="chap-head">
+    <div class="chap-title"><span class="num">05 / TENSION &amp; PACING</span><h2>긴장감은 키우고 리듬은 덜어내는 법</h2></div>
+    <div class="refs"><span class="ref b">참고 레드 데드 리뎀션 · 리그 오브 레전드 · 콜 오브 듀티 · 묵염무쌍 실측</span></div>
+  </div>
+  <div class="lead">
+    <span class="lb">핵심 요약</span>
+    <p>화면 전체를 싸구려 느낌으로 붉게 물들이지 말고, 공격이 오는 방향의 화면 가장자리가 서서히 밝아지는 경고로 바꾸라고 지시한다. 피격 순간에는 BGM을 반박자 동안 로우패스 필터로 탁하게 만들고, 체력이 낮으면 화면을 탈색하고 심장 박동음을 넣는다. 자원 배분 대결에는 럼블식 과열 게이지, 무기 교체에는 레드 데드 리뎀션의 슬로모션 무기 선택 화면을 참고한다.</p>
+    <p>동시에 <b>조작권을 빼앗지 않는다는 원칙</b>을 명확히 못 박고, 레벨업과 아이템 획득은 제자리 이펙트와 구석의 작은 배너로 처리한다. 묵염무쌍에서 불필요한 클로즈업을 없애자 학살 리듬이 바로 두 배로 매끄러워졌다.</p>
+  </div>
+
+  <div class="sub-title"><span class="num">05-A</span>피격 위험감과 리스크·보상 메커니즘 <span class="ref b" style="margin-left:auto">참고 콜 오브 듀티 · 리그 오브 레전드</span></div>
+  <div class="grid">
+    <article class="card"><div class="card-head"><h4>방향성 피격 가장자리 힌트</h4><span class="en">Directional Hit Vignette</span></div>
+      <p>값싼 전체 화면 붉은 칠 대신 <b>화면 가장자리에서 공격이 온 방향으로 붉은 호가 번지거나 밝아지게</b> 한다. 고통을 전달하면서 적이 어디 있는지도 즉시 알려 준다.</p></article>
+    <article class="card"><div class="card-head"><h4>피격음 저역 통과 먹먹함</h4><span class="en">Hit Low-Pass Ducking</span></div>
+      <p>강타 피격 순간 배경음악에 <b>0.2초 동안 로우패스 필터</b>를 걸어 먹먹하게 만든다. 귀가 울리는 압박감을 흉내 내 몰입도가 순간적으로 올라간다.</p></article>
+    <article class="card"><div class="card-head"><h4>빈사 탈색과 심장 박동 보정</h4><span class="en">Low-HP Desat + Heartbeat</span></div>
+      <p>체력이 <b>25% 아래</b>로 떨어지면 화면이 점차 흑백이 되고 붉은색만 남기며 심장 박동음이 울린다. 동시에 약간의 공격력 증가나 회복 보정을 줘 반격을 장려한다.</p></article>
+    <article class="card"><div class="card-head"><h4>위험·보상 과열 게이지 <span class="tag g">플레이 포인트</span></h4><span class="en">Overheat / Risk-Reward</span></div>
+      <p>리그 오브 레전드 럼블의 과열 메커니즘을 차용한다. <b>출력이 맹렬할수록 에너지가 올라가고, 높은 구간에서는 피해가 두 배지만 가득 차면 기능이 멈춘다</b>. 손을 떼고 리듬을 조절하는 도박을 유도한다.</p></article>
+  </div>
+  <div class="fig">
+    <div class="fig-head"><span>피격 피드백 고하 비교: 값싼 화면 덮기 vs 정밀한 방향 압박</span><i>FIG 2B · DAMAGE FEEDBACK CONTRAST</i></div>
+    <div class="vs">
+      <div class="bad"><b>✕ 값싼 방식: 전체 화면 붉은 칠 + 경고 없음</b><p>피격할 때마다 붉은 필터가 시야를 가리고, 누가 때렸는지 알 수 없다. 피격 순간에 짜증이 나서 게임을 끄고 싶어진다.</p></div>
+      <div class="good"><b>✓ 대작 방식: 방향 호 + 저역 먹먹함 + 빈사 붉은 잔상</b><p>중앙 시야는 선명하게 유지되고, 귀로 묵직한 타격이 들린다. 탈색된 화면에 남은 붉은색이 마지막 반격 본능을 자극한다.</p></div>
+    </div>
+  </div>
+
+  <div class="sub-title"><span class="num">05-B</span>카메라 연출과 리듬 덜어내기 <span class="ref g" style="margin-left:auto">참고 레드 데드 리뎀션 · 묵염무쌍 실측</span></div>
+  <div class="grid">
+    <article class="card"><div class="card-head"><h4>조작권 빼앗지 않기 철칙 <span class="tag g">시행착오 교훈</span></h4><span class="en">Never Steal Control</span></div>
+      <p>보스 등장과 처형 연출을 제외하면 <b>절대 플레이어의 카메라와 버튼 조작을 빼앗지 않는다</b>. 묵염무쌍에서 장비 획득과 승급 연출을 잘라내자 풀 베기 리듬이 두 배로 매끄러워졌다.</p></article>
+    <article class="card"><div class="card-head"><h4>슬로모션 무기 휠</h4><span class="en">Slow-Mo Weapon Wheel</span></div>
+      <p>레드 데드 리뎀션의 무기 휠을 차용한다. 교체 키를 누르는 동안 <b>시간을 크게 느리게 하되 완전히 멈추지는 않아</b> 전투의 긴장감을 지키면서 반응 시간을 확보한다.</p></article>
+    <article class="card"><div class="card-head"><h4>반해상도 국부 블룸</h4><span class="en">Selective Half-Res Bloom</span></div>
+      <p>화면 전체를 흐리게 하지 않고 <b>칼빛·탄환·피격 고휘도 지점에만 블룸</b>을 주며 화면 공간 왜곡을 겹친다. 화면이 고급스러워지면서 GPU도 아낀다.</p></article>
+    <article class="card"><div class="card-head"><h4>첫 10초 플레이 (첫 판이 곧 튜토리얼)</h4><span class="en">Playable First 10 Seconds</span></div>
+      <p>시작하자마자 200자짜리 규칙 설명으로 버튼을 가리지 않는다. <b>핵심 조작을 첫 10초 안의 첫 몬스터와 첫 타격에 녹여 넣는다</b>.</p></article>
+  </div>
+  <div class="fig">
+    <div class="fig-head"><span>심류 감산 대비: 조작 끊기 vs 끊김 없는 피드백</span><i>FIG 3B · FLOW SUBTRACTION</i></div>
+    <div class="vs">
+      <div class="bad"><b>✕ AI 기본 통념: 미친 듯한 팝업 + 2초 프레임 연출</b><p>무언가를 줍거나 레벨업할 때마다 조작이 잠기고 연출이 재생된다. 몇 분만 플레이해도 키보드를 부수고 싶어진다.</p></div>
+      <div class="good"><b>✓ 올바른 지시: 제자리 충격파 + 구석 소형 배너 + 필살기 후 플래시 컷</b><p>레벨업은 싸우면서 장비를 바꾸게 한다. 컷신 필살기는 무기마다 첫 1회만 재생하고, 이후에는 0.5초 플래시 컷으로 바꾼다.</p></div>
+    </div>
+  </div>
+  <p class="note">※ 붙여넣은 텍스트의 "람머스 분노 게이지"는 캡처 카드 원문(兰博)에 맞춰 럼블의 과열 게이지로 옮겼다.</p>
+</section>
+
+<!-- 6 -->
+<section class="chap" id="c6">
+  <div class="chap-head">
+    <div class="chap-title"><span class="num">06 / ZERO-STUTTER ARCH</span><h2>웹과 모바일에서 프레임을 안정적으로 유지하는 법</h2></div>
+    <div class="refs"><span class="ref g">모든 2D · 3D 웹게임 및 소게임 필수</span></div>
+  </div>
+  <div class="lead">
+    <span class="lb">핵심 요약</span>
+    <p>그냥 최적화해 달라고만 하지 말고, AI에게 세 가지 필수 기준을 제시한다.</p>
+    <ul>
+      <li>셰이더 컴파일, 오디오·비디오 디코딩, 첫 의상 교체를 전부 <b>타이틀 화면으로 옮겨 프레임을 나눠 미리 처리</b>해 첫 스킬 사용 시 끊김을 없앤다.</li>
+      <li>탄환, 파편, 떠오르는 데미지 숫자는 전부 <b>객체 풀과 인스턴싱</b>을 쓰고 상한을 고정해 프레임 드롭을 막는다.</li>
+      <li>로직은 <b>고정 시간 간격 시뮬레이션과 렌더링 보간</b>으로 고주사율 화면의 떨림을 잡고, 자동 화질 저하 3단계까지 추가한다.</li>
+    </ul>
+  </div>
+  <div class="grid">
+    <article class="card"><div class="card-head"><h4>타이틀 화면 프리워밍 <span class="tag g">끊김 치료</span></h4><span class="en">Title-Screen Prewarm</span></div>
+      <p>셰이더 컴파일, 오디오·비디오 디코딩, 텍스처 로딩과 의상 교체 모델을 <b>전부 타이틀 화면에서 프레임을 나눠 미리 처리</b>한다. 첫 스킬 사용 시의 끊김이나 보스 렉을 완전히 없앤다.</p></article>
+    <article class="card"><div class="card-head"><h4>객체 풀과 인스턴싱 <span class="tag g">프레임 드롭 방지</span></h4><span class="en">Object Pool + Instancing</span></div>
+      <p>탄환, 파편, 피, 데미지 숫자는 <b>상한을 고정한 순환 구조로 가장 오래된 객체를 재사용</b>한다. 실행 중에는 새로 만들고 파괴하는 일을 하지 않는다. 그 과정이 GC를 유발해 프레임이 떨어진다.</p></article>
+    <article class="card"><div class="card-head"><h4>고정 시간 간격 + 렌더 보간</h4><span class="en">Fixed Timestep + Lerp</span></div>
+      <p>로직은 <b>60스텝으로 고정</b>하고, 렌더 계층은 실제 주사율에 맞춰 보간한다. 120Hz 고주사율 화면에서 눈에 보이는 떨림을 완치한다.</p></article>
+    <article class="card"><div class="card-head"><h4>원거리 LOD와 3단계 화질</h4><span class="en">LOD &amp; Auto Quality Tier</span></div>
+      <p>카메라에서 먼 적의 점멸과 파편을 제거하고, 프레임 시간을 모니터링해 임계값 아래로 떨어지면 <b>자동으로 3단계 화질로 전환</b>한다. 부드러움이 항상 특수효과 누적보다 우선한다.</p></article>
+  </div>
+  <div class="fig">
+    <div class="fig-head"><span>16.6ms 60프레임 예산 분배: 실시간 컴파일 렉 vs 프리워밍 + 객체 풀 안정화</span><i>FIG 4A · 16.6MS FRAME BUDGET</i></div>
+    <div class="budget">
+      <div class="row">
+        <div class="lab" style="color:var(--red)">✕ 프리워밍·객체 풀 없음: 첫 스킬 발동 즉시 프레임 폭락</div>
+        <div class="stack"><i style="flex:37;background:#f3b9b3"></i><i style="flex:63;background:var(--red)"></i></div>
+        <div class="legend"><span style="--c:#f3b9b3">정상 구간 16.6ms</span><span style="--c:var(--red)">셰이더 실시간 컴파일 + GC 멈춤, 합계 45ms 초과</span></div>
+      </div>
+      <div class="row">
+        <div class="lab" style="color:var(--green)">✓ 프리워밍 + 객체 풀 + 예산 분할: 전 구간 안정 16.6ms (60fps)</div>
+        <div class="stack" style="width:37%"><i style="flex:3;background:#1d4fd8"></i><i style="flex:4;background:#5f88f0"></i><i style="flex:4;background:#1c8f78"></i><i style="flex:3;background:#d9531e"></i><i style="flex:2.6;background:#d9d6c9"></i></div>
+        <div class="legend"><span style="--c:#1d4fd8">시뮬 3ms</span><span style="--c:#5f88f0">렌더 4ms</span><span style="--c:#1c8f78">후처리 4ms</span><span style="--c:#d9531e">이펙트 3ms</span><span style="--c:#d9d6c9">여유 2.6ms</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 7 -->
+<section class="chap" id="c7">
+  <div class="chap-head">
+    <div class="chap-title"><span class="num">07 / PROMPT CHEAT SHEET</span><h2>AI에게 내리는 지시: 모호한 말 → 정확한 시공 용어</h2></div>
+    <button class="copyall" id="copyAll" type="button">6개 프롬프트 전체 복사</button>
+  </div>
+  <div class="cheat">
+    <div class="ch"><div class="no">"타격감 강하게 해 줘"</div>
+      <div class="yes"><b>단계별 히트스톱</b>(약 2 / 강 6 / 피니셔 10프레임 + 카메라 밀기), 피격 흰색 점멸·넉백, 저주파 묵직함과 고주파 칼날음의 중첩, 강타 직전 반박자 음압 여백을 추가해라.</div>
+      <button class="copy" type="button">프롬프트 복사</button></div>
+    <div class="ch"><div class="no">"조작 부드럽게 해 줘"</div>
+      <div class="yes"><b>입력 예약</b>(입력 씹힘 방지), 플랫폼 점프의 <b>코요테 타임</b>, 키 떼기 <b>가변 점프</b>, 액션의 예비 동작·후딜 완충·방향 전환 관성을 추가해라.</div>
+      <button class="copy" type="button">프롬프트 복사</button></div>
+    <div class="ch"><div class="no">"하다 보면 빠져들게 해 줘"</div>
+      <div class="yes">연속 획득 시 <b>획득음 음계 상승</b>, 몹 스폰은 <b>파도식 몰입 흐름</b>, 콤보 단계별 연출 중첩, 레벨업은 <b>판 내 3택1 빌드</b>로 만들어라.</div>
+      <button class="copy" type="button">프롬프트 복사</button></div>
+    <div class="ch"><div class="no">"난이도 공정하게 해 줘"</div>
+      <div class="yes"><b>편향 플레이어 판정 박스</b>(피격 박스 축소, 공격 박스 확대), <b>잔혈 락혈 보호</b>, 연패 시 미세 <b>동적 난이도 조절</b>을 넣어라.</div>
+      <button class="copy" type="button">프롬프트 복사</button></div>
+    <div class="ch"><div class="no">"화면은 멋있되 짜증나지 않게 해 줘"</div>
+      <div class="yes"><b>조작권 빼앗지 않기 원칙</b>을 적용해라. 레벨업·획득은 제자리 이펙트와 모서리 소형 배너로 처리하고, 칼빛과 탄환에만 <b>반해상도 국부 블룸</b>과 왜곡을 줘라.</div>
+      <button class="copy" type="button">프롬프트 복사</button></div>
+    <div class="ch"><div class="no">"최적화 한 번 해 줘"</div>
+      <div class="yes">타이틀 화면에서 셰이더와 오디오를 <b>분프레임 프리워밍</b>하고, 고빈도 탄환·파편은 <b>객체 풀과 인스턴싱</b>으로 상한을 고정하며, <b>고정 스텝 + 렌더 보간</b>을 적용해라.</div>
+      <button class="copy" type="button">프롬프트 복사</button></div>
+  </div>
+  <div class="moral">대작 메커니즘 + <em>엔지니어링 하드 지표</em>를 프롬프트에 써넣어라. AI에게 "시원하게, 최적화해 줘"라고 말하지 않으면 <u>한 번에 다섯 번의 왕복</u>을 줄일 수 있다.</div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <p><b>마무리.</b> 앞으로 AI로 게임을 만들 때는 화면을 보며 뽑기처럼 계속 수정해 가며 조작감을 맞추지 않는다. 위의 대작 설계 노하우 6가지를 그대로 복사해 AI에게 작업 기준으로 주면 된다.</p>
+    <p>원본: 제공된 텍스트 + 속성 카드 캡처 4장(중국어 → 한국어 번역·통합). 캡처 카드 제작자 표기: 诺鸭船长.</p>
+  </div>
+</footer>
+
+<script>
+(function(){
+  // 목차 활성화
+  var links=[].slice.call(document.querySelectorAll('nav.toc a'));
+  var map={};links.forEach(function(a){map[a.getAttribute('href').slice(1)]=a});
+  var io=new IntersectionObserver(function(es){
+    es.forEach(function(e){
+      if(e.isIntersecting){
+        links.forEach(function(a){a.classList.remove('on')});
+        var a=map[e.target.id];if(a){a.classList.add('on');a.scrollIntoView({block:'nearest',inline:'center'})}
+      }
+    });
+  },{rootMargin:'-30% 0px -60% 0px'});
+  document.querySelectorAll('section.chap').forEach(function(s){io.observe(s)});
+
+  // 프롬프트 복사
+  function text(btn){var c=btn.closest('.ch');return c.querySelector('.yes').innerText.trim()}
+  function copy(t,btn,label){
+    function done(){var o=btn.textContent;btn.textContent=label||'복사됨 ✓';setTimeout(function(){btn.textContent=o},1400)}
+    if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(done,fallback)}else fallback();
+    function fallback(){
+      try{var ta=document.createElement('textarea');ta.value=t;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();document.execCommand('copy');document.body.removeChild(ta);done()}catch(e){btn.textContent='복사 실패'}
+    }
+  }
+  document.querySelectorAll('.copy').forEach(function(b){b.addEventListener('click',function(){copy(text(b),b,'복사됨 ✓')})});
+  document.getElementById('copyAll').addEventListener('click',function(){
+    var all=[].slice.call(document.querySelectorAll('.ch')).map(function(c,i){
+      return (i+1)+'. '+c.querySelector('.yes').innerText.trim();
+    }).join('\n');
+    copy(all,this,'전체 복사됨 ✓');
+  });
+})();
+</script>
+</body>
+</html>
